@@ -14,7 +14,7 @@ export default function Loading() {
       zIndex: 9999,
       backdropFilter: 'blur(5px)'
     }}>
-      <div style={{
+      <div className="loader-logo-wrapper" style={{
         width: '120px',
         height: '120px',
         position: 'relative',

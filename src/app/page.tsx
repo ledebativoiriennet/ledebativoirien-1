@@ -100,6 +100,9 @@ export default async function Home() {
         id: true,
         title: true,
         content: true,
+        excerpt: true,
+        isPremium: true,
+        isConfidentiel: true,
         slug: true,
         imageUrl: true,
         categories: { select: { slug: true, name: true } }
@@ -1241,7 +1244,8 @@ export default async function Home() {
       articles={audioArticles.map(a => ({
         id: a.id,
         title: a.title,
-        content: a.content as string,
+        // Le texte part dans le navigateur : seulement le chapô pour les articles payants
+        content: a.isPremium || a.isConfidentiel ? (a.excerpt ?? "") : a.content,
         slug: a.slug,
         imageUrl: getArticleImage(a) as string | null,
         categoryName: a.categories[0]?.name

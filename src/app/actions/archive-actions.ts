@@ -106,7 +106,17 @@ export async function getFilteredArticles(filters: ArchiveFilters) {
       orderBy: { publishedAt: "desc" },
       skip,
       take: PAGE_SIZE,
-      include: { categories: { select: { id: true, name: true, slug: true } } },
+      // Jamais le champ content : ces données partent telles quelles dans le navigateur
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        imageUrl: true,
+        publishedAt: true,
+        isPremium: true,
+        categories: { select: { id: true, name: true, slug: true } },
+      },
     }),
     prisma.article.count({ where }),
   ]);

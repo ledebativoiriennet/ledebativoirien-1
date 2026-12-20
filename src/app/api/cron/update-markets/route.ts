@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { prisma } from "@/lib/prisma";
 
 async function fetchYahoo(ticker: string) {
@@ -83,10 +84,7 @@ async function upsertIndicator(label: string, group: string, value: string, nume
 
 export async function GET(request: Request) {
   try {
-    // 1. Vérification de la clé secrète pour la sécurité
-    const { searchParams } = new URL(request.url);
-    const secret = searchParams.get('secret');
-    if (process.env.CRON_SECRET && secret !== process.env.CRON_SECRET && process.env.NODE_ENV === 'production') {
+    if (!isCronAuthorized(request)) {
       return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
     }
 

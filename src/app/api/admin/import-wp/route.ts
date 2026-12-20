@@ -2,9 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import { XMLParser } from 'fast-xml-parser';
 import he from 'he';
+import { secretsMatch } from '@/lib/secrets';
 
-// Protection par secret
-const SEED_SECRET = process.env.SEED_SECRET || 'changeme-in-production';
 
 function getString(val: any): string | null {
   if (val === undefined || val === null) return null;
@@ -39,9 +38,8 @@ async function ensureCategory(slug: string, name: string) {
 }
 
 export async function POST(request: Request) {
-  // Verify secret header
-  const authHeader = request.headers.get('x-seed-secret');
-  if (authHeader !== SEED_SECRET) {
+  // Refuse aussi si SEED_SECRET n'est pas défini sur le serveur
+  if (!secretsMatch(request.headers.get('x-seed-secret'), process.env.SEED_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

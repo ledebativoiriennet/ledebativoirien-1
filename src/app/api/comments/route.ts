@@ -20,8 +20,7 @@ export async function GET(request: Request) {
       include: {
         user: {
           select: {
-            name: true,
-            email: true,
+            name: true, // jamais l'e-mail : cette réponse est publique
             points: true
           }
         }
@@ -51,25 +50,21 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { articleId, content } = body;
 
-    if (!articleId || !content || content.trim().length === 0) {
+    if (typeof articleId !== "string" || typeof content !== "string" || !articleId || !content.trim()) {
       return NextResponse.json({ error: "L'article et le contenu sont requis." }, { status: 400 });
     }
 
+    if (content.length > 5000) {
+      return NextResponse.json({ error: "Votre commentaire est trop long (5 000 caractères maximum)." }, { status: 400 });
+    }
+
     // 2. Create the comment as inactive (pending validation)
-    const newComment = await prisma.comment.create({
+    await prisma.comment.create({
       data: {
         articleId,
         userId,
         content: content.trim(),
         isActive: false // Requires admin validation
-      },
-      include: {
-        user: {
-          select: {
-            name: true,
-            email: true
-          }
-        }
       }
     });
 
@@ -81,8 +76,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ 
       success: true, 
-      message: "Votre commentaire a été envoyé et est en attente de validation par un modérateur.",
-      comment: newComment 
+      message: "Votre commentaire a été envoyé et est en attente de validation par un modérateur."
     }, { status: 201 });
   } catch (error) {
     console.error("Error creating comment:", error);

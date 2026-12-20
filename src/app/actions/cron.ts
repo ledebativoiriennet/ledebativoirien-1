@@ -31,9 +31,11 @@ export async function executeCronJob(endpoint: string) {
 
     // Construction de l'URL absolue (nécessaire pour un fetch depuis le serveur)
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-    const secret = process.env.CRON_SECRET || 'ldi_secret_update_2026';
-    
-    const url = `${baseUrl}${endpoint}?secret=${secret}`;
+    const secret = process.env.CRON_SECRET;
+    if (!secret) {
+      return { success: false, error: "CRON_SECRET n'est pas défini sur le serveur." };
+    }
+    const url = `${baseUrl}${endpoint}`;
 
     const res = await fetch(url, {
       method: 'GET',

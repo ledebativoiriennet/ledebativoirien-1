@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { checkAndExpireSubscriptions } from "./subscription";
+import { getAuthSecret } from "./secrets";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -115,7 +116,7 @@ export const authOptions: NextAuthOptions = {
       },
     },
   },
-  secret: process.env.NEXTAUTH_SECRET || "secret_local_dev_12345",
+  secret: getAuthSecret(),
 };
 
 /**

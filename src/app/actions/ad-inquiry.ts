@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma"
 import { sendEmail } from "@/lib/resend"
+import he from "he"
 
 export async function submitAdInquiry(formData: FormData) {
   try {
@@ -31,14 +32,14 @@ export async function submitAdInquiry(formData: FormData) {
       <h2>Nouvelle Demande de Devis Publicitaire</h2>
       <p>Une nouvelle entreprise a soumis une demande depuis l'Espace Annonceurs.</p>
       <table border="1" cellpadding="10" cellspacing="0" style="border-collapse: collapse; border-color: #ddd;">
-        <tr><td style="background:#f4f4f4"><strong>Entreprise</strong></td><td>${company}</td></tr>
-        <tr><td style="background:#f4f4f4"><strong>Contact</strong></td><td>${name}</td></tr>
-        <tr><td style="background:#f4f4f4"><strong>Email</strong></td><td>${email}</td></tr>
-        <tr><td style="background:#f4f4f4"><strong>Téléphone</strong></td><td>${phone || "Non renseigné"}</td></tr>
-        <tr><td style="background:#f4f4f4"><strong>Format Souhaité</strong></td><td>${format || "Non spécifié"}</td></tr>
+        <tr><td style="background:#f4f4f4"><strong>Entreprise</strong></td><td>${he.escape(company)}</td></tr>
+        <tr><td style="background:#f4f4f4"><strong>Contact</strong></td><td>${he.escape(name)}</td></tr>
+        <tr><td style="background:#f4f4f4"><strong>Email</strong></td><td>${he.escape(email)}</td></tr>
+        <tr><td style="background:#f4f4f4"><strong>Téléphone</strong></td><td>${he.escape(phone || "Non renseigné")}</td></tr>
+        <tr><td style="background:#f4f4f4"><strong>Format Souhaité</strong></td><td>${he.escape(format || "Non spécifié")}</td></tr>
       </table>
       <h3>Détails de la campagne :</h3>
-      <p>${message || "Aucun détail supplémentaire."}</p>
+      <p>${he.escape(message || "Aucun détail supplémentaire.")}</p>
     `
 
     try {

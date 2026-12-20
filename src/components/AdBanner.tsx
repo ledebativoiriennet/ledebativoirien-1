@@ -28,7 +28,7 @@ export default async function AdBanner({ slot, format = 'rectangle' }: { slot: s
   // We don't await this to avoid blocking the render
   recordAdEvent(ad.id, "IMPRESSION").catch(console.error);
 
-  const targetUrl = ad.linkUrl ? `/api/ad-click?id=${ad.id}&url=${encodeURIComponent(ad.linkUrl)}` : null;
+  const targetUrl = ad.linkUrl ? `/api/ad-click?id=${ad.id}` : null;
 
   return (
     <div style={{ margin: '1rem 0', width: '100%', display: 'flex', justifyContent: 'center' }}>

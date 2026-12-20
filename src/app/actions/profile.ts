@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import bcrypt from "bcryptjs";
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from "@/lib/password";
 import { revalidatePath } from "next/cache";
 
 export async function updateProfile(name: string, email: string) {
@@ -25,8 +26,8 @@ export async function updatePassword(password: string) {
   const session = await getServerSession(authOptions);
   if (!(session?.user as any)?.id) return { error: "Non autorisé" };
 
-  if (!password || password.length < 6) {
-    return { error: "Le mot de passe doit contenir au moins 6 caractères." };
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    return { error: PASSWORD_TOO_SHORT };
   }
 
   try {

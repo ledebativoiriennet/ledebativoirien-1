@@ -1,0 +1,119 @@
+/* Habillage des fêtes. Actif seulement quand <html data-season="fetes">,
+   attribut posé par layout.tsx selon les dates de src/lib/season.ts. */
+
+/* Bonnet de Noël posé sur la pastille ronde du logo */
+[data-season="fetes"] .header .logo-container,
+[data-season="fetes"] .loader-logo-wrapper {
+  position: relative;
+}
+
+[data-season="fetes"] .header .logo-container::before,
+[data-season="fetes"] .loader-logo-wrapper::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: -3px;
+  left: 0;
+  width: 30px;
+  height: 22px;
+  background: url("/fetes/bonnet-noel.svg") center / contain no-repeat;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+/* Bonnet sur l'écran de chargement */
+[data-season="fetes"] .loader-logo-wrapper::before {
+  top: -30px;
+  left: 14px;
+  width: 72px;
+  height: 54px;
+}
+
+/* Bandeau de vœux en haut de page */
+.festive-banner {
+  padding: 5px 12px;
+  background: #7d0010;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Guirlande sous l'en-tête */
+.festive-garland {
+  display: flex;
+  justify-content: space-around;
+  height: 24px;
+  overflow: hidden;
+  border-top: 2px solid #2f5d3a;
+}
+
+.festive-bulb {
+  --glow: #d0021b;
+  flex: none;
+  width: 9px;
+  height: 14px;
+  margin-top: 1px;
+  border-radius: 40% 40% 50% 50%;
+  border-top: 3px solid #2f5d3a;
+  background: var(--glow);
+  box-shadow: 0 3px 8px var(--glow);
+  animation: festiveTwinkle 2s ease-in-out 8;
+}
+
+.festive-bulb:nth-child(4n + 2) { --glow: #f2b705; animation-delay: 0.5s; }
+.festive-bulb:nth-child(4n + 3) { --glow: #1f8a4c; animation-delay: 1s; }
+.festive-bulb:nth-child(4n + 4) { --glow: #2456c4; animation-delay: 1.5s; }
+
+/* Neige : une seule chute à l'ouverture du site, pour ne pas gêner la lecture */
+.festive-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.festive-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #a9c4e0;
+  opacity: 0;
+  animation: festiveFall 10s linear 1;
+}
+
+.dark .festive-flake {
+  background: #fff;
+}
+
+@keyframes festiveTwinkle {
+  50% { opacity: 0.35; }
+}
+
+@keyframes festiveFall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.8; }
+  85% { opacity: 0.8; }
+  100% { transform: translate(var(--drift), 105vh); opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  [data-season="fetes"] .header .logo-container::before {
+    top: -2px;
+    left: 0;
+    width: 20px;
+    height: 15px;
+  }
+  .festive-bulb:nth-child(n + 17) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow { display: none; }
+  .festive-bulb { animation: none; }
+}
+
+@media print {
+  .festive-decor { display: none; }
+}

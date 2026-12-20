@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { prisma } from '@/lib/prisma';
 import xml2js from 'xml2js';
 
@@ -9,12 +10,7 @@ const RSS_FEEDS = [
 
 export async function GET(request: Request) {
   try {
-    const authHeader = request.headers.get('authorization');
-    // Sécurité basique pour le cron Vercel ou appel manuel sécurisé
-    if (
-      process.env.CRON_SECRET &&
-      authHeader !== `Bearer ${process.env.CRON_SECRET}`
-    ) {
+    if (!isCronAuthorized(request)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

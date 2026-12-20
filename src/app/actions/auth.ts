@@ -1,6 +1,8 @@
 "use server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import he from "he";
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from "@/lib/password";
 
 export async function registerUser(formData: FormData) {
   const name = formData.get("name") as string;
@@ -9,6 +11,9 @@ export async function registerUser(formData: FormData) {
 
   if (!name || !email || !password) {
     return { error: "Tous les champs sont requis." };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: PASSWORD_TOO_SHORT };
   }
 
   // Check if user already exists
@@ -62,7 +67,7 @@ export async function registerUser(formData: FormData) {
       <body>
         <div class="container">
           <h2>Bienvenue sur Le Débat Ivoirien !</h2>
-          <p>Bonjour ${name},</p>
+          <p>Bonjour ${he.escape(name)},</p>
           <p>Merci de vous être inscrit. Pour finaliser la création de votre compte, veuillez confirmer votre adresse email en cliquant sur le bouton ci-dessous :</p>
           <a href="${verifyUrl}" class="btn" style="color: #ffffff;">Confirmer mon email</a>
           <p style="margin-top: 30px; font-size: 12px; color: #666;">Ce lien est valable 24 heures. Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet email.</p>
@@ -85,7 +90,7 @@ export async function registerUser(formData: FormData) {
 }
 
 export async function requestPasswordReset(email: string) {
-  if (!email || !email.includes("@")) {
+  if (typeof email !== "string" || !email.includes("@")) {
     return { error: "Adresse email invalide." };
   }
 
@@ -180,11 +185,13 @@ export async function requestPasswordReset(email: string) {
 }
 
 export async function resetPassword(token: string, password: string) {
-  if (!token) {
+  // Les arguments viennent du navigateur : un objet passé ici serait interprété comme un filtre
+  // Prisma ({ contains: "" }) et validerait n'importe quelle réinitialisation en cours.
+  if (typeof token !== "string" || !token) {
     return { error: "Jeton de réinitialisation manquant." };
   }
-  if (!password || password.length < 6) {
-    return { error: "Le mot de passe doit faire au moins 6 caractères." };
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    return { error: PASSWORD_TOO_SHORT };
   }
 
   try {

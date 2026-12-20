@@ -510,7 +510,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
               <SocialShareButtons title={article.title} layout="horizontal" />
               <DownloadPdfButton 
                 articleTitle={article.title}
-                articleContent={article.content}
+                articleContent={contentToShow}
                 articleDate={new Date(article.publishedAt || new Date()).toLocaleDateString("fr-FR", { year: 'numeric', month: 'long', day: 'numeric' })}
                 articleImage={cleanImageUrl || mainImageUrl || undefined}
                 authorName={article.author?.name || undefined}
@@ -625,7 +625,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
           )}
 
           {/* Résumé automatique des points clés */}
-          <ArticleSummary content={article.content} />
+          <ArticleSummary content={contentToShow} />
 
           {article.isLiveBlog && (
             <LiveBlogFeed articleId={article.id} initialUpdates={(article as any).liveUpdates || []} />
@@ -913,7 +913,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
     {/* Copilote IA */}
     <ArticleCopilot 
       articleTitle={article.title} 
-      articleContent={article.content} 
+      articleContent={contentToShow} 
     />
     </>
   );

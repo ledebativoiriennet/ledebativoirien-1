@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { google } from "googleapis";
 import { prisma } from "@/lib/prisma";
 
@@ -9,10 +10,7 @@ export async function GET(req: NextRequest) {
     const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
     const siteUrl = process.env.GOOGLE_SEARCH_CONSOLE_SITE_URL;
 
-    // Protection par token optionnelle pour le Cron (sauf en dev)
-    const isDev = process.env.NODE_ENV === "development";
-    const authHeader = req.headers.get("authorization");
-    if (!isDev && process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    if (!isCronAuthorized(req)) {
       return NextResponse.json({ success: false, error: "Non autorisé" }, { status: 401 });
     }
 

@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { checkAdminOrEditor } from "@/lib/auth";
 
 export async function getFlashNews() {
   return prisma.flashNews.findMany({
@@ -11,6 +12,7 @@ export async function getFlashNews() {
 }
 
 export async function createFlashNews(data: { time: string; content: string; link?: string; source?: string }) {
+  await checkAdminOrEditor();
   await prisma.flashNews.create({
     data: {
       time: data.time,
@@ -28,6 +30,7 @@ export async function createFlashNews(data: { time: string; content: string; lin
 }
 
 export async function deleteFlashNews(id: string) {
+  await checkAdminOrEditor();
   await prisma.flashNews.delete({
     where: { id }
   });

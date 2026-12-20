@@ -10,7 +10,6 @@ type Comment = {
   createdAt: string;
   user: {
     name: string | null;
-    email: string | null;
     points: number;
   };
 };
@@ -201,11 +200,11 @@ export default function ArticleComments({ articleId }: { articleId: string }) {
                 fontWeight: "bold",
                 color: "#64748b"
               }}>
-                {(comment.user.name || comment.user.email || "?").charAt(0).toUpperCase()}
+                {(comment.user.name || "?").charAt(0).toUpperCase()}
               </div>
               <div>
                 <div style={{ fontWeight: "bold", fontSize: "0.9rem" }}>
-                  {comment.user.name || (comment.user.email ? comment.user.email.split('@')[0] : "Anonyme")}
+                  {comment.user.name || "Anonyme"}
                   {comment.user.points >= 100 ? <span style={{ marginLeft: "0.5rem", fontSize: "0.85rem" }} title="Grand Débatteur">🏆</span> :
                    comment.user.points >= 50 ? <span style={{ marginLeft: "0.5rem", fontSize: "0.85rem" }} title="Lecteur Fidèle">🥇</span> :
                    comment.user.points >= 10 ? <span style={{ marginLeft: "0.5rem", fontSize: "0.85rem" }} title="Lecteur Régulier">🥈</span> : null}

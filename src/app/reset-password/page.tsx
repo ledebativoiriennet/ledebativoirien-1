@@ -76,7 +76,7 @@ function ResetPasswordForm() {
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
               className="input" 
-              minLength={6}
+              minLength={10}
               required 
             />
           </div>
@@ -88,7 +88,7 @@ function ResetPasswordForm() {
               value={confirmPassword} 
               onChange={(e) => setConfirmPassword(e.target.value)} 
               className="input" 
-              minLength={6}
+              minLength={10}
               required 
             />
           </div>

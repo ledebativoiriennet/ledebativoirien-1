@@ -509,7 +509,7 @@ export async function deleteArticle(articleId: string) {
 
 export async function searchArticlesForSelection(query: string, excludeId?: string) {
   const session = await getServerSession(authOptions);
-  if (!session) return [];
+  if (!["ADMIN", "EDITOR", "CONTRIBUTOR"].includes((session?.user as any)?.role)) return [];
 
   try {
     const articles = await prisma.article.findMany({

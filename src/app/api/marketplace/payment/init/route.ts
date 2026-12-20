@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { newTransactionId } from '@/lib/payment-session';
 
 const GENIUSPAY_BASE_URL = 'https://geniuspay.ci/api/v1/merchant';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { newspaperId, amount, email, name } = body;
+    const { newspaperId, email, name } = body;
 
-    if (!newspaperId || !amount || !email) {
+    if (typeof newspaperId !== 'string' || typeof email !== 'string' || !newspaperId || !email) {
       return NextResponse.json({ error: 'Paramètres manquants' }, { status: 400 });
     }
 
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
       where: { id: newspaperId },
     });
 
-    if (!newspaper) {
+    if (!newspaper || !newspaper.isActive) {
       return NextResponse.json({ error: 'Journal introuvable' }, { status: 404 });
     }
 
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     const apiSecret = process.env.GENIUSPAY_API_SECRET;
 
     // Generate a unique transaction ID
-    const transactionId = `PDF-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    const transactionId = newTransactionId('PDF');
 
     // Ensure the purchase is recorded in the database
     const purchase = await prisma.purchase.create({

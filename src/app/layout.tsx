@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "./festive.css";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import VisitorTracker from "@/components/VisitorTracker";
@@ -28,6 +29,8 @@ import BackToTopButton from '@/components/BackToTopButton';
 import PullToRefresh from '@/components/PullToRefresh';
 import CommandPalette from '@/components/CommandPalette';
 import NewsletterPopup from '@/components/NewsletterPopup';
+import FestiveDecor from '@/components/FestiveDecor';
+import { getFestiveGreeting } from '@/lib/season';
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -43,6 +46,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await getServerSession(authOptions);
+  const festiveGreeting = getFestiveGreeting();
   
   const targetSlugs = ["a-la-une", "actualite", "politique", "economie", "diplomatie", "internationale", "societe", "sports", "culture"];
   
@@ -187,7 +191,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" data-season={festiveGreeting ? "fetes" : undefined} suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#cc0000" />
         <link rel="apple-touch-icon" href="/icon-192x192.png" />
@@ -267,6 +271,7 @@ export default async function RootLayout({
         {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
         <VisitorTracker />
         <Providers>
+          {festiveGreeting && <div className="festive-banner">🎄 {festiveGreeting}</div>}
           <header className="header">
             <div className="container main-header">
               <a href="/" className="logo-container" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
@@ -367,6 +372,8 @@ export default async function RootLayout({
             )}
           </div>
           
+          {festiveGreeting && <FestiveDecor />}
+
           {/* Indicators Strip - Abidjan.net Style */}
           <div style={{ backgroundColor: 'white', borderBottom: '1px solid var(--border)', padding: '0.5rem 0' }}>
             <div className="container">

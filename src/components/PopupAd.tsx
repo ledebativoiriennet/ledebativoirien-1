@@ -32,7 +32,7 @@ export default async function PopupAd() {
   const { recordAdEvent } = require("@/lib/ad-tracking");
   recordAdEvent(ad.id, "IMPRESSION").catch(console.error);
 
-  const targetUrl = ad.linkUrl ? `/api/ad-click?id=${ad.id}&url=${encodeURIComponent(ad.linkUrl)}` : null;
+  const targetUrl = ad.linkUrl ? `/api/ad-click?id=${ad.id}` : null;
 
   return (
     <GlobalAdPopup>

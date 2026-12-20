@@ -347,6 +347,8 @@ export async function updateSiteSettings(data: {
   siteSkinBrightness?: number,
   siteSkinAttachment?: string
 }) {
+  // headerCode et footerCode sont injectés dans toutes les pages : réservé à la rédaction
+  await checkAdminOrEditor();
   try {
     await prisma.siteSettings.upsert({
       where: { id: "global" },

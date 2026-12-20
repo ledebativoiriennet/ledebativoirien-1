@@ -1,15 +1,11 @@
 import { NextResponse } from "next/server";
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { fetchWeatherData } from "@/lib/weather";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: Request) {
   try {
-    // Vérification basique de sécurité (Optionnelle, par exemple un token dans l'URL)
-    const { searchParams } = new URL(request.url);
-    const secret = searchParams.get("secret");
-    
-    // Si vous voulez sécuriser le CRON, définissez CRON_SECRET dans votre .env
-    if (process.env.CRON_SECRET && secret !== process.env.CRON_SECRET) {
+    if (!isCronAuthorized(request)) {
       return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
     }
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { checkAdminOrEditor } from "@/lib/auth";
 
 export async function GET(req: Request, { params }: { params: Promise<{ articleId: string }> }) {
   try {
@@ -16,6 +17,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ articleI
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ articleId: string }> }) {
+  try {
+    await checkAdminOrEditor();
+  } catch {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+  }
+
   try {
     const { articleId } = await params;
     const body = await req.json();
@@ -42,6 +49,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ article
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ articleId: string }> }) {
+  try {
+    await checkAdminOrEditor();
+  } catch {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
+  }
+
   try {
     const url = new URL(req.url);
     const id = url.searchParams.get("id");

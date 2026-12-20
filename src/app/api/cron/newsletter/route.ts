@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { prisma } from '@/lib/prisma';
 import { sendEmail } from '@/lib/resend';
 
 export async function GET(request: Request) {
-  // Optionnel : vérifier un header ou token pour la sécurité du CRON
-  const authHeader = request.headers.get('authorization');
-  if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

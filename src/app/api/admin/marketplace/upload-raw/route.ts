@@ -18,6 +18,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No filename provided in headers" }, { status: 400 });
     }
 
+    if (!/\.(pdf|jpe?g|png|webp|gif)$/i.test(filename)) {
+      return NextResponse.json({ error: "Format non autorisé (PDF, JPEG, PNG, WEBP ou GIF uniquement)." }, { status: 400 });
+    }
+
     // Read the raw binary stream into a buffer
     const arrayBuffer = await req.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);

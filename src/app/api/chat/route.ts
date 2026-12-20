@@ -1,6 +1,7 @@
 import { google } from '@ai-sdk/google';
 import { streamText } from 'ai';
 import { prisma } from '@/lib/prisma';
+import { aiRateLimit, cleanMessages } from '@/lib/ai-guard';
 
 export const maxDuration = 30;
 
@@ -10,9 +11,12 @@ export async function POST(req: Request) {
       return new Response("La clé GEMINI_API_KEY n'est pas configurée.", { status: 500 });
     }
 
-    const { messages } = await req.json();
-    const latestMessage = messages[messages.length - 1];
-    const query = latestMessage.content || (latestMessage.parts && latestMessage.parts.filter((p: any) => p.type === 'text').map((p: any) => p.text).join('')) || '';
+    const limited = aiRateLimit(req);
+    if (limited) return limited;
+
+    const messages = cleanMessages((await req.json())?.messages);
+    const query = messages.at(-1)?.content.slice(0, 300);
+    if (!query) return new Response("Question manquante.", { status: 400 });
 
     // Fetch relevant articles from Prisma (simple keyword search for context)
     const articles = await prisma.article.findMany({
@@ -49,6 +53,7 @@ Instructions:
       model: google('gemini-1.5-flash'),
       system: systemPrompt,
       messages,
+      maxOutputTokens: 1000,
     });
 
     return result.toTextStreamResponse();

@@ -79,11 +79,11 @@ export default function ParametresClient({ user, siteSettings }: { user: { id: s
         <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: '#475569' }}>Nouveau mot de passe</label>
-            <input type="password" name="password" required minLength={6} style={{ width: '100%', padding: '0.75rem', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+            <input type="password" name="password" required minLength={10} style={{ width: '100%', padding: '0.75rem', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
           </div>
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 'bold', marginBottom: '0.5rem', color: '#475569' }}>Confirmer le nouveau mot de passe</label>
-            <input type="password" name="confirmPassword" required minLength={6} style={{ width: '100%', padding: '0.75rem', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+            <input type="password" name="confirmPassword" required minLength={10} style={{ width: '100%', padding: '0.75rem', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
           </div>
           <button type="submit" disabled={loadingSecurity} style={{ alignSelf: 'flex-start', padding: '0.75rem 1.5rem', backgroundColor: '#ef4444', color: 'white', fontWeight: 'bold', borderRadius: '4px', border: 'none', cursor: loadingSecurity ? 'not-allowed' : 'pointer', marginTop: '0.5rem' }}>
             {loadingSecurity ? 'Enregistrement...' : 'Changer mon mot de passe'}

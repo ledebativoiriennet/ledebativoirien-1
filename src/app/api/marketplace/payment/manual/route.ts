@@ -3,36 +3,41 @@ import { prisma } from '@/lib/prisma';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { newspaperId, amount, email, name, transactionRef } = body;
+    const { newspaperId, email, name, transactionRef } = await request.json();
 
-    if (!newspaperId || !email || !transactionRef) {
+    if (![newspaperId, email, transactionRef].every((v) => typeof v === 'string' && v.trim())) {
       return NextResponse.json({ error: 'Données manquantes' }, { status: 400 });
     }
 
-    // 1. Créer un enregistrement de achat en attente
+    const newspaper = await prisma.digitalNewspaper.findUnique({ where: { id: newspaperId } });
+    if (!newspaper || !newspaper.isActive) {
+      return NextResponse.json({ error: 'Journal introuvable' }, { status: 404 });
+    }
+
+    const reference = transactionRef.trim();
+    if (await prisma.purchase.findUnique({ where: { transactionId: reference }, select: { id: true } })) {
+      return NextResponse.json({ error: 'Cette référence de transaction a déjà été utilisée.' }, { status: 409 });
+    }
+
+    // Achat en attente de validation manuelle, au prix enregistré en base
     const purchase = await prisma.purchase.create({
       data: {
-        digitalNewspaperId: newspaperId,
-        amount: parseFloat(amount),
-        customerEmail: email,
-        customerName: name || 'Client Anonyme',
-        status: 'PENDING', // Statut initial en attente de validation
+        digitalNewspaperId: newspaper.id,
+        amount: newspaper.price,
+        customerEmail: email.trim(),
+        customerName: typeof name === 'string' && name.trim() ? name.trim() : 'Client Anonyme',
+        status: 'PENDING',
         paymentMethod: 'MANUAL_TRANSFER',
-        transactionId: transactionRef, // On stocke la référence SMS ici
+        transactionId: reference,
       },
     });
 
-    // 2. Ici, on pourrait envoyer un mail à l'admin pour le prévenir
-    // Pour la démo opérationnelle, on peut imaginer un système de validation rapide
-    
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       purchaseId: purchase.id,
-      message: 'Demande de paiement manuel enregistrée avec succès' 
+      message: 'Demande de paiement manuel enregistrée avec succès',
     });
-
-  } catch (error: any) {
+  } catch (error) {
     console.error('Manual payment error:', error);
     return NextResponse.json({ error: 'Erreur lors du traitement du paiement manuel' }, { status: 500 });
   }

@@ -1,11 +1,19 @@
 import { google } from '@ai-sdk/google';
 import { streamText } from 'ai';
+import { aiRateLimit, cleanMessages } from '@/lib/ai-guard';
 
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
   try {
-    const { messages, articleContext } = await req.json();
+    const limited = aiRateLimit(req);
+    if (limited) return limited;
+
+    const body = await req.json();
+    const messages = cleanMessages(body?.messages);
+    if (messages.length === 0) return new Response("Question manquante.", { status: 400 });
+    // Le navigateur envoie au plus 5 000 caractères d'article, plus le titre
+    const articleContext = String(body?.articleContext ?? '').slice(0, 6000);
 
     if (!process.env.GEMINI_API_KEY) {
       return new Response("GEMINI_API_KEY is not set", { status: 500 });
@@ -24,6 +32,7 @@ ${articleContext}
       model: google('gemini-1.5-flash'),
       system: systemPrompt,
       messages,
+      maxOutputTokens: 1000,
       temperature: 0.3,
     });
 

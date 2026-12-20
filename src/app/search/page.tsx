@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import crypto from "crypto";
 import SearchResultList from "@/components/SearchResultList";
 import AISearchResult from "@/components/AISearchResult";
+import { getArticleImage } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Résultats de recherche - Le Débat Ivoirien",
@@ -65,6 +66,12 @@ export default async function SearchPage({
     include: { categories: true },
   });
 
+  // Ces données partent telles quelles dans le navigateur : sans le texte des articles
+  const results = articles.map(({ content, ...article }) => ({
+    ...article,
+    imageUrl: getArticleImage({ imageUrl: article.imageUrl, content }),
+  }));
+
   return (
     <div className="container" style={{ padding: '2rem 1rem', minHeight: '70vh' }}>
       <h1 style={{ fontSize: '2.5rem', fontWeight: 900, marginBottom: '2rem', borderBottom: '4px solid var(--primary)', paddingBottom: '0.5rem', display: 'inline-block' }}>
@@ -87,7 +94,7 @@ export default async function SearchPage({
           </Link>
         </div>
       ) : (
-        <SearchResultList articles={articles} searchEventId={searchEventId} />
+        <SearchResultList articles={results} searchEventId={searchEventId} />
       )}
     </div>
   );

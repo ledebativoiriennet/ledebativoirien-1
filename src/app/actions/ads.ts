@@ -81,10 +81,3 @@ export async function deleteAd(id: string) {
   revalidatePath("/admin/publicites");
   revalidatePath("/");
 }
-
-export async function incrementAdClick(id: string) {
-  await prisma.advertisement.update({
-    where: { id },
-    data: { clicks: { increment: 1 } }
-  });
-}

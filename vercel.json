@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/update-markets?secret=ldi_secret_update_2026",
+      "path": "/api/cron/update-markets",
       "schedule": "0 6 * * *"
     }
   ]

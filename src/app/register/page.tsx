@@ -59,7 +59,7 @@ export default function RegisterPage() {
         </div>
         <div>
           <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 600, fontSize: '0.9rem' }}>Mot de passe</label>
-          <input type="password" name="password" placeholder="••••••••" minLength={6} className="input" required />
+          <input type="password" name="password" placeholder="••••••••" minLength={10} className="input" required />
         </div>
 
         {/* --- ESPACE GOOGLE RECAPTCHA ---
