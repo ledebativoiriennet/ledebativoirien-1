@@ -7,6 +7,16 @@ export function secretsMatch(received: string | null | undefined, expected: stri
   return timingSafeEqual(digest(received), digest(expected));
 }
 
+/** Empreinte du mot de passe (déjà haché) : change avec lui, ce qui invalide les sessions ouvertes. */
+export function passwordFingerprint(passwordHash: string | null | undefined): string {
+  return hashToken(passwordHash ?? "").slice(0, 16);
+}
+
+/** Un jeton envoyé par e-mail n'est gardé en base que sous cette forme. */
+export function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
 let temporarySecret: string | null = null;
 
 /**

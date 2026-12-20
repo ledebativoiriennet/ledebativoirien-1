@@ -4,30 +4,42 @@ import Link from "next/link";
 import { getArticleImage } from "@/lib/utils";
 import { Metadata } from "next";
 import SafeImage from "@/components/SafeImage";
+import Pagination from "@/components/Pagination";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
+const PER_PAGE = 30;
+
 type Props = {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ page?: string }>
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+function parsePage(value: unknown): number {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1;
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = await prisma.category.findUnique({ where: { slug } });
 
   if (!category) return { title: 'Catégorie introuvable' };
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ledebativoirien.net';
-  
+  const baseUrl = SITE_URL;
+  const page = parsePage((await searchParams).page);
+  const name = category.name.replace(/&amp;/g, '&');
+
   return {
-    title: `Actualités ${category.name} - Le Débat Ivoirien`,
-    description: `Retrouvez toutes les dernières actualités et articles d'investigation sur le thème : ${category.name}.`,
+    title: `Actualités ${name}${page > 1 ? ` (page ${page})` : ''} - Le Débat Ivoirien`,
+    description: `Retrouvez toutes les dernières actualités et articles d'investigation sur le thème : ${name}.`,
     alternates: {
-      canonical: `${baseUrl}/category/${category.slug}`,
+      canonical: `${baseUrl}/category/${category.slug}${page > 1 ? `?page=${page}` : ''}`,
     },
     openGraph: {
-      title: `Actualités ${category.name} | Le Débat Ivoirien`,
-      description: `Toutes les informations exclusives concernant : ${category.name}.`,
+      title: `Actualités ${name} | Le Débat Ivoirien`,
+      description: `Toutes les informations exclusives concernant : ${name}.`,
       url: `${baseUrl}/category/${category.slug}`,
       siteName: 'Le Débat Ivoirien',
       type: 'website',
@@ -35,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CategoryPage({ params }: Props) {
+export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const category = await prisma.category.findUnique({
     where: { slug }
@@ -43,15 +55,23 @@ export default async function CategoryPage({ params }: Props) {
 
   if (!category) return notFound();
 
-  const articles = await prisma.article.findMany({
-    where: { 
-      categories: { some: { id: category.id } },
-      publishedAt: { not: null, lte: new Date() }
-    },
-    orderBy: { publishedAt: "desc" },
-    take: 30,
-    include: { author: true }
-  });
+  const page = parsePage((await searchParams).page);
+  const where = {
+    categories: { some: { id: category.id } },
+    publishedAt: { not: null, lte: new Date() }
+  };
+  const [articles, total] = await Promise.all([
+    prisma.article.findMany({
+      where,
+      orderBy: { publishedAt: "desc" },
+      skip: (page - 1) * PER_PAGE,
+      take: PER_PAGE,
+      include: { author: true }
+    }),
+    prisma.article.count({ where }),
+  ]);
+  const pageCount = Math.max(1, Math.ceil(total / PER_PAGE));
+  if (page > pageCount) return notFound();
 
   return (
     <div className="container" style={{ marginTop: '2rem', marginBottom: '4rem' }}>
@@ -87,6 +107,8 @@ export default async function CategoryPage({ params }: Props) {
           );
         })}
       </div>
+      {total === 0 && <p>Aucun article dans cette rubrique pour le moment.</p>}
+      <Pagination basePath={`/category/${category.slug}`} page={page} pageCount={pageCount} />
     </div>
   );
 }

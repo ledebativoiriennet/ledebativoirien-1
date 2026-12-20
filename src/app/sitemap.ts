@@ -1,44 +1,41 @@
 import type { MetadataRoute } from "next";
+import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site";
 
-// Force dynamic rendering — no DB access at build time
+// Généré à la demande : pas d'accès à la base pendant le build
 export const dynamic = "force-dynamic";
-export const revalidate = 0;
+
+const STATIC_PATHS = [
+  "/en-continu", "/depeches", "/confidentiels", "/archives", "/marketplace", "/economie/dashboard", "/communiques",
+  "/emplois", "/necrologie", "/caricatures", "/titrologie", "/redaction", "/abonnement", "/annonceurs",
+  "/offres-entreprises", "/contact", "/mentions-legales", "/cgu", "/confidentialite",
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://www.ledebativoirien.net";
-
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
-    { url: `${baseUrl}/actualites`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/politique`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${baseUrl}/economie`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${baseUrl}/sport`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${baseUrl}/culture`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/debats`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${baseUrl}/a-propos`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
+  const pages: MetadataRoute.Sitemap = [
+    { url: SITE_URL, changeFrequency: "hourly", priority: 1 },
+    ...STATIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: "weekly" as const, priority: 0.5 })),
   ];
 
   try {
-    const { prisma } = await import("@/lib/prisma");
-    const articles = await prisma.article.findMany({
-      where: { publishedAt: { not: null } },
-      select: { slug: true, updatedAt: true },
-      orderBy: { publishedAt: "desc" },
-      take: 5000,
-    });
+    const published = { publishedAt: { not: null, lte: new Date() } };
+    const [categories, articles] = await Promise.all([
+      prisma.category.findMany({ where: { articles: { some: published } }, select: { slug: true } }),
+      prisma.article.findMany({
+        where: published,
+        select: { slug: true, updatedAt: true },
+        orderBy: { publishedAt: "desc" },
+        take: 45000, // un sitemap est limité à 50 000 adresses
+      }),
+    ]);
 
     return [
-      ...staticPages,
-      ...articles.map((article) => ({
-        url: `${baseUrl}/article/${article.slug}`,
-        lastModified: article.updatedAt,
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      })),
+      ...pages,
+      ...categories.map((c) => ({ url: `${SITE_URL}/category/${c.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),
+      ...articles.map((a) => ({ url: `${SITE_URL}/article/${a.slug}`, lastModified: a.updatedAt, priority: 0.7 })),
     ];
-  } catch {
-    // DB inaccessible pendant le build → on retourne seulement les pages statiques
-    return staticPages;
+  } catch (error) {
+    console.error("[SITEMAP] Base inaccessible:", error);
+    return pages;
   }
 }

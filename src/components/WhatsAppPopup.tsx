@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import SafeImage from "./SafeImage";
+import { claimPromoPopup } from "@/lib/promo-popup";
 
 export default function WhatsAppPopup() {
   const [show, setShow] = useState(false);
   const channelUrl = "https://whatsapp.com/channel/0029VbCauTA6xCSNYgDwIj1u";
 
   useEffect(() => {
-    // Show after 5 seconds
-    const timer = setTimeout(() => setShow(true), 5000);
+    // Une seule invitation par visite : voir src/lib/promo-popup.ts
+    const timer = setTimeout(() => claimPromoPopup("whatsapp", 14) && setShow(true), 60000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -40,6 +40,7 @@ export default function WhatsAppPopup() {
         {/* Close Button */}
         <button 
           onClick={close}
+          aria-label="Fermer"
           style={{
             position: "absolute",
             top: "12px",

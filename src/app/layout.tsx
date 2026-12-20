@@ -30,6 +30,7 @@ import PullToRefresh from '@/components/PullToRefresh';
 import CommandPalette from '@/components/CommandPalette';
 import NewsletterPopup from '@/components/NewsletterPopup';
 import FestiveDecor from '@/components/FestiveDecor';
+import FestiveBanner from '@/components/FestiveBanner';
 import { getFestiveGreeting } from '@/lib/season';
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -38,6 +39,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ledebativoirien.net'),
   title: "Le Débat Ivoirien - Actualités en continu",
   description: "Portail d'informations et d'investigations. L'actualité en Côte d'Ivoire et dans le monde.",
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
+  openGraph: { siteName: "Le Débat Ivoirien", locale: "fr_CI", type: "website", images: ["/logo.png"] },
 };
 
 export default async function RootLayout({
@@ -82,7 +85,7 @@ export default async function RootLayout({
       const articles = await prisma.article.findMany({
         where: {
           categories: { some: { id: category.id } },
-          publishedAt: { not: null }
+          publishedAt: { not: null, lte: new Date() }
         },
         take: 3,
         orderBy: { publishedAt: 'desc' },
@@ -249,6 +252,7 @@ export default async function RootLayout({
         </Script>
       </head>
       <body className={inter.variable}>
+        <a href="#contenu" className="skip-link">Aller au contenu</a>
         <ScrollProgressBar />
         <GoogleAnalytics gaId="G-KS8F2KC63J" />
         {siteSettings?.headerCode && (
@@ -268,10 +272,10 @@ export default async function RootLayout({
         <div className="site-wrapper" style={{ position: 'relative', zIndex: 1, backgroundColor: skinAd ? 'transparent' : 'var(--background)', width: '100%' }}>
         <CookieConsentPopup />
         <PushNotificationPrompt />
-        {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
+        {process.env.NEXT_PUBLIC_GA_ID && process.env.NEXT_PUBLIC_GA_ID !== "G-KS8F2KC63J" && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
         <VisitorTracker />
         <Providers>
-          {festiveGreeting && <div className="festive-banner">🎄 {festiveGreeting}</div>}
+          {festiveGreeting && <FestiveBanner greeting={festiveGreeting} />}
           <header className="header">
             <div className="container main-header">
               <a href="/" className="logo-container" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
@@ -304,14 +308,16 @@ export default async function RootLayout({
                     name="q" 
                     type="text" 
                     placeholder="Rechercher..." 
+                    aria-label="Rechercher un article"
                     className="input search-input" 
                     style={{ padding: '0.5rem', width: '100%', paddingRight: '2rem' }} 
                   />
-                  <button type="submit" style={{ position: 'absolute', right: '0.5rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '1rem' }}>
+                  <button type="submit" aria-label="Lancer la recherche" style={{ position: 'absolute', right: '0.5rem', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '1rem' }}>
                     🔍
                   </button>
                 </form>
-                <LiveStreamBadge />
+                {/* Sur mobile, le badge est dans le menu : ici il pousserait « S'abonner » hors de l'écran */}
+                <div className="hidden-on-mobile"><LiveStreamBadge /></div>
                 <Link href="/jeux/sudoku" style={{ textDecoration: 'none', fontSize: '1.2rem', padding: '0.2rem' }} title="Sudoku">
                   🧩
                 </Link>
@@ -487,7 +493,7 @@ export default async function RootLayout({
           {/* World Cup Daily Matches Ticker */}
           <WorldCupTicker initialMatches={wcMatches} />
         
-        <main style={{ minHeight: '60vh', width: '100%' }}>
+        <main id="contenu" tabIndex={-1} style={{ minHeight: '60vh', width: '100%' }}>
           <div className="container" style={{ backgroundColor: 'var(--card-bg)', minHeight: '60vh', paddingTop: '1.5rem', paddingBottom: '1.5rem', boxShadow: 'var(--shadow)' }}>
             <GoogleAdSlot adSlot="3353692131" format="horizontal" />
             {children}
@@ -496,7 +502,8 @@ export default async function RootLayout({
         </main>
 
         <WhatsAppPopup />
-        <footer style={{ width: '100%', backgroundColor: 'var(--foreground)', color: 'white', marginTop: '4rem', paddingTop: '4rem', paddingBottom: '2rem' }}>
+        {festiveGreeting && <div className="festive-landscape" aria-hidden="true" />}
+        <footer style={{ width: '100%', backgroundColor: 'var(--foreground)', color: 'white', marginTop: festiveGreeting ? 0 : '4rem', paddingTop: '4rem', paddingBottom: '2rem' }}>
           <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '3rem', marginBottom: '3rem' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem' }}>

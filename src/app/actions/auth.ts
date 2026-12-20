@@ -2,7 +2,18 @@
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import he from "he";
+import { headers } from "next/headers";
+import { hashToken } from "@/lib/secrets";
+import { clientIp, hit } from "@/lib/rate-limit";
 import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from "@/lib/password";
+
+const HOUR = 60 * 60 * 1000;
+const TOO_MANY = "Trop de demandes. Réessayez plus tard.";
+
+async function callerIp() {
+  const list = await headers();
+  return clientIp((name) => list.get(name));
+}
 
 export async function registerUser(formData: FormData) {
   const name = formData.get("name") as string;
@@ -15,6 +26,8 @@ export async function registerUser(formData: FormData) {
   if (password.length < MIN_PASSWORD_LENGTH) {
     return { error: PASSWORD_TOO_SHORT };
   }
+
+  if (!hit(`register:${await callerIp()}`, 20, HOUR)) return { error: TOO_MANY };
 
   // Check if user already exists
   const existingUser = await prisma.user.findUnique({
@@ -93,6 +106,9 @@ export async function requestPasswordReset(email: string) {
   if (typeof email !== "string" || !email.includes("@")) {
     return { error: "Adresse email invalide." };
   }
+  if (!hit(`reset-ip:${await callerIp()}`, 20, HOUR) || !hit(`reset:${email.toLowerCase()}`, 3, HOUR)) {
+    return { error: TOO_MANY };
+  }
 
   try {
     const user = await prisma.user.findUnique({
@@ -113,7 +129,7 @@ export async function requestPasswordReset(email: string) {
     await prisma.user.update({
       where: { email },
       data: {
-        resetToken: token,
+        resetToken: hashToken(token),
         resetTokenExpiry: expiry,
       }
     });
@@ -197,7 +213,7 @@ export async function resetPassword(token: string, password: string) {
   try {
     const user = await prisma.user.findFirst({
       where: {
-        resetToken: token,
+        resetToken: hashToken(token),
         resetTokenExpiry: {
           gt: new Date()
         }

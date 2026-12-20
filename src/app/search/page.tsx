@@ -8,21 +8,26 @@ import AISearchResult from "@/components/AISearchResult";
 import { getArticleImage } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Résultats de recherche - Le Débat Ivoirien",
+  title: "Recherche - Le Débat Ivoirien",
+  robots: { index: false, follow: true },
 };
 
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const { q: query } = await searchParams;
+  const { q } = await searchParams;
+  const query = (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 200);
 
   if (!query) {
     return (
       <div className="container" style={{ padding: '4rem 1rem', textAlign: 'center' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 900, marginBottom: '1rem' }}>Recherche</h1>
-        <p style={{ color: 'var(--muted)' }}>Veuillez saisir un mot-clé pour effectuer une recherche.</p>
+        <form action="/search" method="GET" role="search" style={{ display: 'flex', gap: '0.5rem', maxWidth: '520px', margin: '0 auto' }}>
+          <input name="q" type="search" required autoFocus className="input" aria-label="Mots à rechercher" placeholder="Un nom, un lieu, un sujet…" />
+          <button type="submit" className="btn btn-primary">Rechercher</button>
+        </form>
       </div>
     );
   }

@@ -15,9 +15,13 @@ export function middleware(request: NextRequest) {
              '127.0.0.1';
   const path = request.nextUrl.pathname;
 
+  // Ces appels viennent de serveurs (GeniusPay, planificateurs) et prouvent leur identité par
+  // signature ou secret : les filtrer sur leur user-agent ferait perdre des paiements.
+  const isTrustedCallback = path.startsWith('/api/cron/') || path.endsWith('/payment/webhook');
+
   // 1. Anti-Bot: Block bad bots
-  if (isBadBot(userAgent)) {
-    console.warn(`Blocked bad bot: ${userAgent} from IP: ${ip}`);
+  if (!isTrustedCallback && path !== '/robots.txt' && isBadBot(userAgent)) {
+    console.warn(`Blocked bad bot: ${userAgent} from IP: ${ip} sur ${path}`);
     return new NextResponse('Access Denied', { status: 403 });
   }
 
@@ -33,6 +37,11 @@ export function middleware(request: NextRequest) {
   // 3. Existing Rate Limiting for auth routes
   if (path.startsWith('/api/auth') || path.startsWith('/login') || path.startsWith('/register')) {
     const now = Date.now();
+    if (rateLimitMap.size > 10000) {
+      for (const [key, entry] of rateLimitMap) {
+        if (now - entry.lastReset > RATE_LIMIT_WINDOW) rateLimitMap.delete(key);
+      }
+    }
     const limit = rateLimitMap.get(ip) || { count: 0, lastReset: now };
 
     if (now - limit.lastReset > RATE_LIMIT_WINDOW) {

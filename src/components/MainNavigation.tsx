@@ -43,10 +43,10 @@ export default function MainNavigation({ categories, isAuthenticated = false }: 
   return (
     <div className="main-nav-wrapper" onMouseLeave={() => setActiveCategory(null)}>
       {/* Mobile Toggle Button */}
-      <div className="mobile-menu-toggle" onClick={toggleMenu} style={{ padding: '0.75rem 1rem', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 'bold', gap: '0.5rem', backgroundColor: 'var(--primary)' }}>
+      <button type="button" className="mobile-menu-toggle" onClick={toggleMenu} aria-expanded={isOpen} style={{ width: '100%', background: 'none', border: 'none', color: 'inherit', font: 'inherit', padding: '0.75rem 1rem', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 'bold', gap: '0.5rem', backgroundColor: 'var(--primary)' }}>
         <span style={{ fontSize: '1.2rem', lineHeight: 1 }}>{isOpen ? '✕' : '☰'}</span>
         <span>MENU</span>
-      </div>
+      </button>
 
       {/* Navigation Links */}
       <nav className={`nav ${isOpen ? 'nav-open' : 'nav-closed'}`}>
@@ -72,7 +72,7 @@ export default function MainNavigation({ categories, isAuthenticated = false }: 
         <Link href="/" className="nav-link" style={{ fontWeight: 'bold', color: 'var(--primary)' }} onMouseEnter={() => setActiveCategory(null)}>
           Accueil
         </Link>
-        <Link href="/confidentiels" className="nav-link" style={{ fontWeight: 'bold', borderBottom: '2px solid #7f1d1d' }} onMouseEnter={() => setActiveCategory(null)}>
+        <Link href="/confidentiels" className="nav-link" style={{ fontWeight: 'bold', whiteSpace: 'nowrap', borderBottom: '2px solid #7f1d1d' }} onMouseEnter={() => setActiveCategory(null)}>
           🔒 Confidentiels
         </Link>
 
