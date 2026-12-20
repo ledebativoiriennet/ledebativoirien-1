@@ -42,8 +42,8 @@ export default function ParametresClient({ user, siteSettings }: { user: { id: s
     if (res?.error) {
       alert(res.error);
     } else {
-      alert("Mot de passe modifié avec succès ! Veuillez vous reconnecter lors de votre prochaine session.");
-      (e.target as HTMLFormElement).reset();
+      alert("Mot de passe modifié. Toutes vos sessions sont fermées : reconnectez-vous.");
+      window.location.href = "/login";
     }
     setLoadingSecurity(false);
   }

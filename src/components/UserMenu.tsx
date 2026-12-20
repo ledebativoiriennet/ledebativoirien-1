@@ -56,7 +56,7 @@ export function UserMenu() {
 
   return (
     <div style={{ display: 'flex', gap: '0.5rem' }}>
-      <Link href="/login" style={{ color: 'var(--foreground)', fontWeight: 'bold', padding: '0.5rem 1rem', textDecoration: 'none', fontSize: '0.9rem' }}>Connexion</Link>
+      <Link href="/login" className="hidden-on-mobile" style={{ color: 'var(--foreground)', fontWeight: 'bold', padding: '0.5rem 1rem', textDecoration: 'none', fontSize: '0.9rem' }}>Connexion</Link>
       <Link href="/abonnement" className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>S'abonner</Link>
     </div>
   );

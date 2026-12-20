@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { hit } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -58,6 +59,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Votre commentaire est trop long (5 000 caractères maximum)." }, { status: 400 });
     }
 
+    if (!hit(`comment:${userId}`, 5, 10 * 60 * 1000)) {
+      return NextResponse.json({ error: "Vous publiez trop vite. Réessayez dans quelques minutes." }, { status: 429 });
+    }
+
     // 2. Create the comment as inactive (pending validation)
     await prisma.comment.create({
       data: {
@@ -66,12 +71,6 @@ export async function POST(request: Request) {
         content: content.trim(),
         isActive: false // Requires admin validation
       }
-    });
-
-    // 3. Add points for gamification (5 points per comment)
-    await prisma.user.update({
-      where: { id: userId },
-      data: { points: { increment: 5 } }
     });
 
     return NextResponse.json({ 

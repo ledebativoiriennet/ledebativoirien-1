@@ -1,7 +1,28 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
 import { sendEmail } from "@/lib/resend";
+import { clientIp, hit } from "@/lib/rate-limit";
+
+/** Désinscription depuis le lien des e-mails. La réponse ne dit pas si l'adresse était inscrite. */
+export async function unsubscribeNewsletter(formData: FormData) {
+  const email = formData.get("email");
+  if (typeof email !== "string" || !email.includes("@")) return { success: false, error: "Adresse e-mail invalide." };
+
+  const list = await headers();
+  if (!hit(`unsubscribe:${clientIp((name) => list.get(name))}`, 20, 60 * 60 * 1000)) {
+    return { success: false, error: "Trop de demandes. Réessayez plus tard." };
+  }
+
+  try {
+    await prisma.newsletterSubscriber.updateMany({ where: { email: email.trim() }, data: { isActive: false } });
+    return { success: true };
+  } catch (error) {
+    console.error("Erreur de désinscription :", error);
+    return { success: false, error: "La désinscription a échoué. Réessayez dans un instant." };
+  }
+}
 
 export async function subscribeNewsletter(formData: FormData) {
   const email = formData.get("email") as string;
@@ -14,7 +35,16 @@ export async function subscribeNewsletter(formData: FormData) {
 
   if (!email || !email.includes("@")) return { success: false, error: "Email invalide" };
 
+  const list = await headers();
+  if (!hit(`newsletter:${clientIp((name) => list.get(name))}`, 20, 60 * 60 * 1000)) {
+    return { success: false, error: "Trop de demandes. Réessayez plus tard." };
+  }
+
   try {
+    // Déjà inscrit : ne pas renvoyer l'e-mail de bienvenue à chaque envoi du formulaire
+    const existing = await prisma.newsletterSubscriber.findUnique({ where: { email }, select: { isActive: true } });
+    if (existing?.isActive) return { success: true };
+
     await prisma.newsletterSubscriber.upsert({
       where: { email },
       update: { isActive: true },

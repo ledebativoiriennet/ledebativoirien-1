@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="110" viewBox="0 0 720 110">
+  <path d="M0 82C120 58 220 60 340 78s250 18 380 4v28H0Z" fill="#dbe7f3"/>
+  <g fill="#1f6b3f">
+    <path d="M90 88 120 20l30 68ZM440 90l24-56 24 56ZM610 88l34-78 34 78Z"/>
+  </g>
+  <g fill="#2f8a55">
+    <path d="M190 90l20-46 20 46ZM330 92l26-60 26 60ZM530 92l18-42 18 42Z"/>
+  </g>
+  <g fill="#fff">
+    <path d="M120 20l-11 25 7-4 5 6 5-6 5 4ZM644 10l-12 28 7-5 5 7 5-7 7 5ZM356 32l-9 21 6-4 3 5 4-5 5 4ZM464 34l-9 20 6-4 3 5 4-5 5 4Z"/>
+  </g>
+  <g>
+    <circle cx="112" cy="64" r="4" fill="#f2b705"/><circle cx="128" cy="74" r="4" fill="#d0021b"/>
+    <circle cx="636" cy="58" r="4" fill="#d0021b"/><circle cx="654" cy="72" r="4" fill="#f2b705"/>
+    <circle cx="352" cy="74" r="3" fill="#d0021b"/><circle cx="364" cy="64" r="3" fill="#f2b705"/>
+  </g>
+  <g>
+    <path d="M248 72h28v22h-28Z" fill="#d0021b"/><path d="M259 72h6v22h-6Z" fill="#f2b705"/>
+    <path d="M280 78h20v16h-20Z" fill="#2456c4"/><path d="M287 78h5v16h-5Z" fill="#fff"/>
+    <path d="M262 72c-12-2-12-12-4-11 4 1 4 7 4 11Zm0 0c12-2 12-12 4-11-4 1-4 7-4 11Z" fill="#f2b705"/>
+  </g>
+  <path d="M0 96c90-14 190-12 290-4s270 14 430 4v14H0Z" fill="#fff"/>
+</svg>

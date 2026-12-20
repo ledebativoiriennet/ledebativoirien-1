@@ -4,7 +4,7 @@ export async function GET() {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ledebativoirien.net';
   
   const articles = await prisma.article.findMany({
-    where: { publishedAt: { not: null } },
+    where: { publishedAt: { not: null, lte: new Date() } },
     orderBy: { publishedAt: 'desc' },
     take: 20,
     include: { author: true }

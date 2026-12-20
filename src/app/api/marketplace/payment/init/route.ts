@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { newTransactionId } from '@/lib/payment-session';
+import { APP_URL } from '@/lib/site';
 
 const GENIUSPAY_BASE_URL = 'https://geniuspay.ci/api/v1/merchant';
 
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+    const baseUrl = APP_URL;
 
     // Appel réel à l'API GeniusPay
     const response = await fetch(`${GENIUSPAY_BASE_URL}/payments`, {

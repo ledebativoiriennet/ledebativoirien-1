@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { subscribeNewsletter } from "@/app/actions/newsletter";
 import Honeypot from "./Honeypot";
+import { claimPromoPopup } from "@/lib/promo-popup";
 
 export default function NewsletterPopup() {
   const pathname = usePathname();
@@ -36,10 +37,10 @@ export default function NewsletterPopup() {
       
       const timer = setTimeout(() => {
         // Double vérification au cas où l'utilisateur se serait inscrit entre temps
-        if (localStorage.getItem("ldi_newsletter_subscribed") !== "true") {
+        if (localStorage.getItem("ldi_newsletter_subscribed") !== "true" && claimPromoPopup("newsletter", 14)) {
           setShow(true);
         }
-      }, 3000); // Délai de 3 secondes avant l'apparition
+      }, 30000); // Laisser le temps de lire avant de proposer
       
       return () => clearTimeout(timer);
     } else {
@@ -71,10 +72,17 @@ export default function NewsletterPopup() {
     setLoading(false);
   }
 
+  useEffect(() => {
+    if (!show) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShow(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [show]);
+
   if (!show) return null;
 
   return (
-    <div style={{
+    <div role="dialog" aria-modal="true" aria-label="Inscription à la newsletter" style={{
       position: 'fixed',
       top: 0, left: 0, right: 0, bottom: 0,
       backgroundColor: 'rgba(0, 0, 0, 0.75)',
@@ -202,12 +210,13 @@ export default function NewsletterPopup() {
               </button>
               
               <div style={{ textAlign: 'center', marginTop: '0.5rem' }}>
-                <span 
+                <button 
+                  type="button"
                   onClick={() => setShow(false)} 
-                  style={{ color: '#737373', fontSize: '0.85rem', textDecoration: 'underline', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: '#a3a3a3', fontSize: '0.85rem', textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Non merci, je souhaite continuer ma lecture
-                </span>
+                </button>
               </div>
             </form>
           )}

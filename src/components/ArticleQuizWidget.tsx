@@ -21,6 +21,8 @@ export default function ArticleQuizWidget({ quiz }: { quiz: QuizProps }) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
   const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [awarded, setAwarded] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,6 +35,7 @@ export default function ArticleQuizWidget({ quiz }: { quiz: QuizProps }) {
     if (isAnswered) return;
     setSelectedOption(index);
     setIsAnswered(true);
+    setAnswers(a => ({ ...a, [currentQuestion.id]: index }));
 
     if (index === currentQuestion.answer) {
       setScore(s => s + 1);
@@ -49,13 +52,13 @@ export default function ArticleQuizWidget({ quiz }: { quiz: QuizProps }) {
       if (session) {
         setIsSubmitting(true);
         try {
-          // Si le score est parfait, on donne des points
-          const isPerfect = score + (selectedOption === currentQuestion.answer ? 1 : 0) === quiz.questions.length;
-          await fetch("/api/quiz/submit", {
+          // Le serveur recalcule le score et décide des points
+          const res = await fetch("/api/quiz/submit", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ quizId: quiz.id, isPerfect }),
+            body: JSON.stringify({ quizId: quiz.id, answers }),
           });
+          if (res.ok) setAwarded((await res.json()).awarded);
         } catch (e) {
           console.error(e);
         } finally {
@@ -77,7 +80,7 @@ export default function ArticleQuizWidget({ quiz }: { quiz: QuizProps }) {
           Votre score : <strong>{score} / {quiz.questions.length}</strong>
         </p>
         {isPerfect ? (
-          <p style={{ color: "#166534", fontWeight: "bold" }}>Félicitations ! Vous avez gagné 20 points de fidélité.</p>
+          <p style={{ color: "#166534", fontWeight: "bold" }}>Félicitations, sans-faute !{awarded > 0 && ` Vous avez gagné ${awarded} points de fidélité.`}</p>
         ) : (
           <p style={{ color: "var(--muted)" }}>Bien joué ! Relisez l'article pour essayer d'obtenir le score parfait la prochaine fois.</p>
         )}

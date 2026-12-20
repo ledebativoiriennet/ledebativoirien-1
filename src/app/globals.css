@@ -1222,3 +1222,44 @@ body.zen-mode-active.dark .article-content p {
   }
 }
 
+
+/* Navigation au clavier */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+main:focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100001;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background: #111;
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+/* Emplacement que Google n'a pas rempli : ne pas laisser de vide dans la page */
+.google-ad-container:has(ins[data-ad-status="unfilled"]) {
+  display: none !important;
+}

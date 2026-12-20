@@ -3,8 +3,8 @@ self.addEventListener('push', function(event) {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/logo.png', // Chemin vers l'icône
-      badge: '/badge.png', // Chemin vers l'icône de badge (noir et blanc)
+      icon: '/icon-192x192.png',
+      badge: '/icon-192x192.png',
       data: {
         url: data.url
       },
@@ -42,57 +42,58 @@ self.addEventListener('notificationclick', function(event) {
   );
 });
 
-// === PWA Caching Strategy ===
-const CACHE_NAME = 'ldi-pwa-cache-v1';
+// === Cache hors connexion ===
+// Changer ce numéro vide l'ancien cache chez tous les lecteurs.
+const CACHE_NAME = 'ldi-pwa-cache-v2';
+const OFFLINE_FALLBACK = '/';
+// Pages gardées pour la lecture sans réseau. « Hors-Ligne » ne contient aucune donnée du serveur.
+const OFFLINE_PAGES = [OFFLINE_FALLBACK, '/mon-compte/hors-ligne'];
+// Pages propres à un compte : jamais gardées sur l'appareil, qui peut être partagé.
+const PRIVATE_PATHS = ['/admin', '/mon-compte', '/dashboard', '/login', '/register', '/reset-password', '/marketplace/success'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      // Pré-cacher la page d'accueil et le manifest
-      return cache.addAll([
-        '/',
-        '/manifest.webmanifest',
-      ]);
-    })
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_FALLBACK, '/manifest.webmanifest'])));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME && cacheName.startsWith('ldi-pwa-')) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys().then((names) =>
+      Promise.all(names.filter((n) => n !== CACHE_NAME && n.startsWith('ldi-pwa-')).map((n) => caches.delete(n)))
+    )
   );
   self.clients.claim();
 });
 
+async function store(request, response) {
+  if (response.ok && response.type === 'basic') {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
-  // Ignorer les requêtes non GET et API
-  if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('/api/')) return;
-  if (event.request.url.includes('/_next/image')) return; // Eviter la mise en cache d'images dynamiques Next.js
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_next/image')) return;
+  const isOfflinePage = OFFLINE_PAGES.includes(url.pathname) && !url.search;
+  if (!isOfflinePage && PRIVATE_PATHS.some((p) => url.pathname === p || url.pathname.startsWith(p + '/'))) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        const cacheCopy = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, cacheCopy);
-        });
-        return networkResponse;
-      }).catch(() => {
-        // En cas d'échec réseau, on retourne ce qu'on a en cache
-        return cachedResponse;
-      });
+  // Pages : toujours la version du réseau, l'actualité doit être fraîche. Hors connexion, seul
+  // l'accueil est proposé ; les articles gardés par le lecteur sont dans « Hors-Ligne ».
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => (isOfflinePage ? store(request, response) : response))
+        .catch(async () => (await caches.match(request)) || (await caches.match(OFFLINE_FALLBACK)) || Response.error())
+    );
+    return;
+  }
 
-      return cachedResponse || fetchPromise;
-    })
-  );
+  // Fichiers versionnés par Next : ils ne changent jamais, le cache suffit.
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((r) => store(request, r))));
+  }
 });

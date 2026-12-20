@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { claimPromoPopup } from '@/lib/promo-popup';
 
 export function PushNotificationPrompt() {
   const [showPrompt, setShowPrompt] = useState(false);
@@ -16,8 +17,8 @@ export function PushNotificationPrompt() {
     if (!hasPrompted && permission === 'default') {
       // Delay prompt so it doesn't immediately block the user on page load
       const timer = setTimeout(() => {
-        setShowPrompt(true);
-      }, 5000);
+        if (claimPromoPopup('push', 14)) setShowPrompt(true);
+      }, 45000);
       return () => clearTimeout(timer);
     }
   }, []);

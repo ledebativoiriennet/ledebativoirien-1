@@ -27,6 +27,15 @@ const GOOD_BOTS = [
   { pattern: /adsbot-google/i, name: 'AdsBot Google' },
 ];
 
+// Aperçus de liens et moteurs de réponse qui citent leurs sources
+GOOD_BOTS.push(
+  { pattern: /slackbot/i, name: 'Slackbot' },
+  { pattern: /pinterestbot/i, name: 'Pinterestbot' },
+  { pattern: /storebot-google/i, name: 'Google StoreBot' },
+  { pattern: /oai-searchbot/i, name: 'ChatGPT Search' },
+  { pattern: /perplexitybot/i, name: 'PerplexityBot' },
+);
+
 const BAD_BOTS = [
   { pattern: /ahrefsbot/i, name: 'AhrefsBot' },
   { pattern: /semrushbot/i, name: 'SemrushBot' },
@@ -88,7 +97,7 @@ export function detectBot(userAgent: string): BotInfo {
 
   // Generic bot indicators
   const genericBotPatterns = [
-    /bot/i,
+    /(?<!cu)bot/i, // « CUBOT » est une marque de téléphones, pas un robot
     /crawler/i,
     /spider/i,
     /archiver/i,

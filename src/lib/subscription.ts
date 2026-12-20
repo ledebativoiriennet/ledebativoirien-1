@@ -42,7 +42,7 @@ export async function checkAndExpireSubscriptions(userId?: string) {
 
     const user = await prisma.user.findUnique({ where: { id: uid }, select: { role: true } });
     
-    if (user && user.role !== 'ADMIN' && user.role !== 'EDITOR') {
+    if (user && !['ADMIN', 'EDITOR', 'CONTRIBUTOR'].includes(user.role)) {
       if (activeSubs.length === 0) {
         // Plus aucun abonnement actif -> Repasse en USER
         await prisma.user.update({

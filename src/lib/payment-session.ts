@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "./auth";
 import { GENIUSPAY_BASE_URL } from "./geniuspay";
 import { prisma } from "./prisma";
+import { APP_URL } from "./site";
 
 /** Lecteur connecté, relu en base. Ne jamais se fier à un e-mail envoyé par le navigateur. */
 export async function getPayingUser() {
@@ -35,7 +36,7 @@ interface Checkout {
 
 /** Crée le paiement chez GeniusPay et renvoie au navigateur l'adresse où payer. */
 export async function createGeniusPayCheckout(checkout: Checkout): Promise<NextResponse> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const baseUrl = APP_URL;
   const response = await fetch(`${GENIUSPAY_BASE_URL}/payments`, {
     method: "POST",
     headers: {

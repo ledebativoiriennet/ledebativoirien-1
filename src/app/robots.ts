@@ -1,20 +1,13 @@
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://ledebativoirien.net';
-
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
-      disallow: [
-        '/admin/', 
-        '/api/track',
-        '/api/ad-click',
-        '/api/payment/',
-        '/mon-compte/'
-      ],
+      allow: ['/', '/api/media/'],
+      disallow: ['/admin', '/api/', '/mon-compte', '/dashboard', '/reset-password', '/marketplace/success'],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/news-sitemap.xml`],
   };
 }

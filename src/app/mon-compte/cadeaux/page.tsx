@@ -63,7 +63,7 @@ export default async function CadeauxPage() {
                   </div>
                   {!isExpired && !isUsed && (
                      <div style={{ marginTop: '1rem', padding: '0.5rem', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '4px', fontSize: '0.85rem', userSelect: 'all' }}>
-                        {process.env.NEXT_PUBLIC_APP_URL || 'https://ledebativoirien.net'}/article/{gift.article.slug}?gift={gift.token}
+                        {process.env.NEXT_PUBLIC_APP_URL || 'https://ledebativoirien.net'}/article/{gift.article.slug}?giftToken={gift.token}
                      </div>
                   )}
                 </div>

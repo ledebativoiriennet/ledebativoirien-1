@@ -33,9 +33,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const body = await request.json();
     const { isActive } = body;
 
-    const updatedComment = await prisma.comment.update({
-      where: { id },
-      data: { isActive }
+    if (typeof isActive !== "boolean") {
+      return NextResponse.json({ error: "Statut invalide" }, { status: 400 });
+    }
+
+    // Les 5 points sont acquis à la validation, et retirés si le commentaire est dépublié :
+    // un envoi en masse de commentaires refusés ne rapporte rien.
+    const updatedComment = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.comment.updateMany({ where: { id, isActive: !isActive }, data: { isActive } });
+      const comment = await tx.comment.findUniqueOrThrow({ where: { id } });
+      if (count > 0) {
+        await tx.user.update({ where: { id: comment.userId }, data: { points: { increment: isActive ? 5 : -5 } } });
+      }
+      return comment;
     });
 
     return NextResponse.json(updatedComment);

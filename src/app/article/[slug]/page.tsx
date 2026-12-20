@@ -45,6 +45,8 @@ import ArticleStoryMode from "@/components/ArticleStoryMode";
 import ArticleCopilot from "@/components/ArticleCopilot";
 import AnimatedReactions from "@/components/AnimatedReactions";
 import { checkAndExpireSubscriptions } from "@/lib/subscription";
+import { getMostReadArticles } from "@/lib/most-read";
+import { SITE_URL, jsonForScript } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -191,7 +193,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
 
   // Fetch side content and settings
   const [popularArticles, automatedRelatedArticles, flashNewsItems, siteSettings] = await Promise.all([
-    prisma.article.findMany({ where: { publishedAt: { not: null, lte: new Date() } }, take: 5, orderBy: { publishedAt: 'desc' }, include: { categories: true } }), // Mock popular
+    getMostReadArticles(5),
     prisma.article.findMany({
       where: { 
         id: { not: article.id },
@@ -405,11 +407,17 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
+              __html: jsonForScript({
                 "@context": "https://schema.org",
                 "@type": "NewsArticle",
                 "headline": article.title,
-                "image": mainImageUrl ? [mainImageUrl] : [],
+                "mainEntityOfPage": `${SITE_URL}/article/${article.slug}`,
+                "image": mainImageUrl ? [new URL(mainImageUrl, SITE_URL).href] : [],
+                // Déclare le contenu payant à Google, qui sinon peut y voir du contenu masqué
+                ...(isPaywallArticle && {
+                  "isAccessibleForFree": false,
+                  "hasPart": { "@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".article-content" }
+                }),
                 "datePublished": article.publishedAt?.toISOString(),
                 "dateModified": article.updatedAt?.toISOString(),
                 "author": [{
@@ -421,7 +429,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
                   "name": "Le Débat Ivoirien",
                   "logo": {
                     "@type": "ImageObject",
-                    "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://ledebativoirien.net'}/logo.png`
+                    "url": `${SITE_URL}/logo.png`
                   }
                 },
                 "description": article.excerpt || article.content.replace(/<[^>]*>?/gm, '').substring(0, 160) + '...'
@@ -434,7 +442,7 @@ export default async function ArticlePage({ params, searchParams }: { params: Pr
 
           <div className="article-meta" style={{ marginBottom: "1rem" }}>
             {article.categories.map((c) => (
-              <span key={c.id} style={{ color: "var(--secondary)", fontWeight: "bold", textTransform: "uppercase", fontSize: "0.8rem" }}>{c.name}</span>
+              <Link key={c.id} href={`/category/${c.slug}`} style={{ color: "var(--secondary)", fontWeight: "bold", textTransform: "uppercase", fontSize: "0.8rem", marginRight: "0.75rem" }}>{c.name.replace(/&amp;/g, '&')}</Link>
             ))}
           </div>
           
